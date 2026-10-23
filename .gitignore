@@ -1,31 +1,112 @@
-# Byte-compiled / optimized files
-__pycache__/
-*.py[cod]
-*$py.class
+# ==============================================================================
+# Model Weights, Checkpoints & Machine Learning Caches
+# ==============================================================================
+*.safetensors
+*.safetensors.index.json
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.tiktoken
+*.arrow
+models/
+weights/
+checkpoints/
+.cache/
+huggingface/
 
-# Isolated virtual environments
-.venv*/
-venv/
-ENV/
-
-# Cloned YuE repositories & legacy workspace directories
-YuE/
-yue_macos_workspace/
-
-# Generated tracks, artifacts, and temporary request payloads
-output*/
-runs/
-request.json
+# ==============================================================================
+# Audio & Media Outputs
+# ==============================================================================
 *.flac
 *.wav
 *.mp3
+*.ogg
+*.opus
+*.m4a
+*.aac
+*.aiff
+*.wma
+
+# ==============================================================================
+# Generated Tensors, Scores, Logs & Plan Artifacts
+# ==============================================================================
 *.npy
+*.npz
+*.abc
+*.log
+*.jsonl
+plan.json
+plan_manifest.json
+result.json
+request*.json
+config*.json
+failure.json
+
+# ==============================================================================
+# Scratch Work, Run Directories & Workspace Artifacts
+# ==============================================================================
+scratch/
+tmp/
+temp/
+output*/
+runs/
+artifacts/
+yue_macos_workspace/
+YuE/
+render_yue_macos.py
 *.tmp
 
-# System and editor files
+# ==============================================================================
+# Python Bytecode & Packaging
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==============================================================================
+# Virtual Environments
+# ==============================================================================
+.venv/
+.venv*/
+venv/
+venv*/
+ENV/
+env/
+env*/
+
+# ==============================================================================
+# OS & Editor Files
+# ==============================================================================
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
 .idea/
 .vscode/
-
-# Legacy monolithic prototype
-render_yue_macos.py
+*.sublime-project
+*.sublime-workspace
+.pytest_cache/
