@@ -1,5 +1,4 @@
 [intro]
-(Dramatic sweeping darksynth arpeggios and soaring electric guitar swells)
 System initialized, UID 1000
 Access denied
 
@@ -31,8 +30,7 @@ And the firmware will brick and the cluster will break
 Yeah, we're flying so close to the silicon sun
 Look at what the superuser's done
 
-[instrumental]
-(Dramatic harmonized electric guitar lead dueling with blazing analog synth arpeggios)
+[guitar riff]
 
 [verse]
 Super user do, yeah, that's the literal translation
@@ -73,8 +71,7 @@ Chasing ultimate performance on the edge of the aftermath
 Flashing raw onto the metal, no safety net in sight
 Will we brick the whole array or will we finally take flight
 
-[solo]
-(Epic soaring electric guitar solo and massive detuned supersaw synth leads over 172 BPM breakbeat)
+[guitar solo]
 
 [chorus]
 Elevate me to the top of the tree
@@ -87,7 +84,6 @@ Yeah, we're flying so close to the silicon sun
 Look at what the superuser's done
 
 [outro]
-(Sweeping darksynth chords and dramatic sustained guitar fadeout)
 Privilege escalated
 Escape velocity reached
 Super user do
