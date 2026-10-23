@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
+os.environ["PYTORCH_MPS_HIGH_WATERMARK_RATIO"] = "0.0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -146,6 +147,7 @@ import sys
 from pathlib import Path
 
 os.environ["PYTORCH_ENABLE_MPS_FALLBACK"] = "1"
+os.environ["PYTORCH_MPS_HIGH_WATERMARK_RATIO"] = "0.0"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 
 import yue2.protocol as _proto
@@ -206,14 +208,31 @@ def main() -> int:
     device = sys.argv[5]
     allow_extrapolation = sys.argv[6] == "1"
 
+    import torch
+    if torch.backends.mps.is_available():
+        # Alias cuda.empty_cache to mps.empty_cache so internal library offloading flushes MPS allocations
+        torch.cuda.empty_cache = torch.mps.empty_cache
+
     _install_context_budget_guard(allow_extrapolation=allow_extrapolation)
 
     request = json.loads(request_path.read_text(encoding="utf-8"))
-    with YuE2Pipeline.from_pretrained(model_id, vae=vae_id, device=device) as pipe:
+    with YuE2Pipeline.from_pretrained(model_id, vae=vae_id, device=device, offload_ar=True) as pipe:
+        # Flush MPS cache before and after synthesis and VAE decode
+        orig_synthesize = pipe.synthesize
+        def _safe_synthesize(semantic, *args, **kwargs):
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            result = orig_synthesize(semantic, *args, **kwargs)
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
+            return result
+        pipe.synthesize = _safe_synthesize
+
         print(
             f"[YuE2-Runner] Device: {pipe.device} | Stage-1 budget: {request.get('abc_sampling', {}).get('max_tokens')} "
             f"| Stage-2 budget: {request.get('semantic_sampling', {}).get('max_tokens')} "
-            f"| Mode: {'extrapolate' if allow_extrapolation else 'clamp-to-24576'}",
+            f"| Mode: {'extrapolate' if allow_extrapolation else 'clamp-to-24576'} "
+            f"| AR-Offload: True",
             file=sys.stderr,
             flush=True,
         )
