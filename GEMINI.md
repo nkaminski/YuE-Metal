@@ -49,18 +49,43 @@ YuE2 assigns notes to syllables during Stage 1 (ABC score planning). Structure `
 1. **Instrument-Specific Solos:** Use `[guitar solo]` or `[synth solo]` instead of generic `[solo]`. The parser preserves instrument names for the symbolic planner.
 2. **Consistent Meter & Syllable Cadence:** Maintain consistent syllable counts (e.g., 8–10 syllables per line for rock/pop verses) to prevent rushed or slurred phrasing.
 3. **No Non-Vocal Stage Directions:** Avoid inline bracketed directions like `[Heavy drum fill here]` inside verse blocks; place all musical shifts into distinct section headers.
-4. **Song Arc:** A full 5–7 minute generation typically requires:
-   `[intro] -> [verse 1] -> [pre-chorus] -> [chorus] -> [guitar riff] -> [verse 2] -> [pre-chorus] -> [chorus] -> [bridge] -> [guitar solo] -> [chorus] -> [outro]`.
 
 ---
 
-## 4. Execution Workflow
+## 4. Track Length Estimation & Anti-Truncation Rules
+
+YuE2 generates audio at an exact acoustic token rate:
+$$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{1{,}500\text{ tokens} = 1\text{ minute}})$$
+
+> [!CAUTION]
+> **The Anti-Truncation Law:** Never attempt to shorten a song by simply reducing `--song-tokens`. The autoregressive model does not compress music to fit a smaller token budget; it will simply cut off mid-measure or mid-sentence with `"truncated": true`. To shorten a song without truncation, you **must prune the lyrics structure** and ensure `--song-tokens` has at least a **1,000–1,500 token buffer** above the estimated length so the model emits `MUSIC_END` naturally.
+
+### Component Duration Heuristics:
+* **Standard 4-line verse / chorus:** ~15–22 seconds (~375–550 tokens)
+* **Extended 8–10 line verse:** ~35–50 seconds (~875–1,250 tokens)
+* **Explicit solo (`[guitar solo]`, `[synth solo]`):** ~30–50 seconds (~750–1,250 tokens)
+* **Instrumental riff / fill (`[guitar riff]`):** ~10–15 seconds (~250–375 tokens)
+* **Intro / Outro:** ~10–25 seconds (~250–600 tokens) each
+* **Tempo Factor:** Higher BPM (170–190 BPM) compresses measures into fewer physical seconds; lower BPM (70–100 BPM) expands duration.
+
+### Duration & Structure Presets:
+
+Target Duration | Section Structure | Total Tokens | CLI Arguments
+:--- | :--- | :--- | :---
+**Concise / Radio Edit**<br>(~2:00 – 2:45) | `[intro]`<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[outro]` (2 lines) | ~3,000–4,000 | `--score-tokens 6000`<br>`--song-tokens 5000`
+**Standard Album Track**<br>(~3:15 – 4:00) | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
+**Extended / Progressive Epic**<br>(~5:30 – 7:00) | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000` *(auto-clamped)*
+
+---
+
+## 5. Execution Workflow
 
 When tasked with generating a song:
-1. Write the prompt to `style.txt` (or a descriptive name like `<track>_style.txt`).
-2. Write the structured lyrics to `lyrics.txt` (or `<track>_lyrics.txt`).
-3. Execute `render_yue.py`:
+1. Estimate target duration and choose the appropriate section structure and verse line count.
+2. Write the prompt to `style.txt` (or `<track>_style.txt`).
+3. Write the structured lyrics to `lyrics.txt` (or `<track>_lyrics.txt`).
+4. Execute `render_yue.py` with matched token budgets:
    ```bash
    python3 render_yue.py -s style.txt -l lyrics.txt --score-tokens 12288 --song-tokens 30000
    ```
-4. Output directories auto-increment (`output_take1`, `output_take2`, ...) preventing folder collisions.
+5. Output directories auto-increment (`output_take1`, `output_take2`, ...) preventing folder collisions.

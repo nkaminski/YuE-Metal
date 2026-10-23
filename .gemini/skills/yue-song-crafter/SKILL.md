@@ -3,12 +3,12 @@ name: yue-song-crafter
 description: >-
   Guides Gemini agents in authoring production-grade style prompts and structured
   lyrics files tailored for the YuE2 music generation model. Provides genre templates,
-  syllable meter guidelines, section sequencing, and rendering commands.
+  duration estimation formulas, syllable meter guidelines, section sequencing, and rendering commands.
 ---
 
 # YuE2 Song Crafter Skill
 
-This skill enables Gemini agents to compose optimized style descriptions and structured lyric files for the **YuE2 (3B)** music generation pipeline.
+This skill enables Gemini agents to compose optimized style descriptions and structured lyric files for the **YuE2 (3B)** music generation pipeline, accurately target song durations, and prevent truncation.
 
 ---
 
@@ -55,41 +55,53 @@ Cinematic Orchestral, Epic Trailer Music, Soaring French Horns, Driving Staccato
 ### Section Header Tags
 YuE2 parses bracketed section tags to arrange the song structure. Always use explicit instrument tags for solo sections:
 
-Tag | Purpose
-:-- | :------
-`[intro]` | Instrumental intro or spoken word prologue
-`[verse]` | Story progression; rhythmic, lower-pitch vocal range
-`[pre-chorus]` | Building tension and pitch leading to the hook
-`[chorus]` | The main musical and lyrical climax; highest energy
-`[guitar solo]` | Dedicated high-gain lead guitar solo
-`[guitar riff]` | Short instrumental guitar hook between verses
-`[synth solo]` | Electronic / synthesizer lead solo
-`[bridge]` | Harmonic and thematic contrast before the final chorus
-`[outro]` | Gradual resolution, instrumental fadeout, or spoken signoff
+Tag | Purpose | Average Duration
+:-- | :------ | :---------------
+`[intro]` | Instrumental intro or spoken prologue | ~10–20 seconds
+`[verse]` | Story progression; lower-pitch vocal range | ~15–25s (4 lines) / ~35–50s (8–10 lines)
+`[pre-chorus]` | Building harmonic tension leading to the hook | ~10–15 seconds
+`[chorus]` | Main melodic and lyrical climax; highest energy | ~15–25 seconds
+`[guitar solo]` | Dedicated high-gain lead guitar solo | ~30–50 seconds
+`[guitar riff]` | Short instrumental guitar hook between verses | ~10–15 seconds
+`[synth solo]` | Dedicated synthesizer solo | ~30–50 seconds
+`[bridge]` | Harmonic and thematic contrast before final chorus | ~20–35 seconds
+`[outro]` | Gradual resolution, instrumental fade, or spoken signoff | ~10–25 seconds
 
 ### Writing Guidelines for Lyrics:
-1. **Syllable Cadence:** Maintain consistent meter (8–10 syllables per line for rock/pop; 12–16 for rap). Inconsistent line lengths cause YuE2 to rush or drag the phrasing.
+1. **Syllable Cadence:** Maintain consistent meter (8–10 syllables per line for rock/pop; 12–16 for rap). Inconsistent line lengths cause YuE2 to rush or drag phrasing.
 2. **Rhyme Scheme:** Use strong AABB or ABAB schemes. Rhymes anchor the symbolic score planner's note duration predictions.
 3. **No Non-Musical Inline Tags:** Do not write bracketed comments inside lines (e.g. `I walk away [drums stop]`). Put all arrangement cues into dedicated section headers.
-4. **Complete Song Arc (6+ Minutes):**
-   ```text
-   [intro]
-   [verse]
-   [pre-chorus]
-   [chorus]
-   [guitar riff]
-   [verse]
-   [pre-chorus]
-   [chorus]
-   [bridge]
-   [guitar solo]
-   [chorus]
-   [outro]
-   ```
 
 ---
 
-## 3. Render Execution
+## 3. Track Length Estimation & Anti-Truncation Rules
+
+YuE2's acoustic token frame rate is exact:
+$$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{1{,}500\text{ tokens} = 1\text{ minute of audio}})$$
+
+### The Anti-Truncation Law
+* **Do NOT lower `--song-tokens` to make a song shorter.** The autoregressive model generates bars sequentially according to the symbolic score. If the lyrics require 6 minutes and you clamp at 3 minutes, the song will cut off mid-measure with `"truncated": true`.
+* **To produce a shorter song naturally:** Shorten the section count and lines in `lyrics.txt`. Then set `--song-tokens` with a **1,000–1,500 token buffer** above the estimated token count to guarantee that the model hits `MUSIC_END` naturally.
+
+### Target Duration Formulas & Presets:
+
+#### Preset 1: Concise / Radio Edit (~2:00 – 2:45 | ~3,000–4,000 tokens)
+* **Structure:** `[intro] -> [verse] (4 lines) -> [chorus] (4 lines) -> [verse] (4 lines) -> [chorus] (4 lines) -> [outro] (2 lines)`
+* **Solos:** None (only short vocal hooks).
+* **CLI Budget:** `--score-tokens 6000 --song-tokens 5000`
+
+#### Preset 2: Standard Album Track (~3:15 – 4:00 | ~4,800–6,000 tokens)
+* **Structure:** `[intro] -> [verse 1] (4–6 lines) -> [pre-chorus] (4 lines) -> [chorus] -> [verse 2] -> [pre-chorus] -> [chorus] -> [bridge] (4 lines) -> [chorus] -> [outro]`
+* **Solos:** Optional short guitar/synth fill between verses.
+* **CLI Budget:** `--score-tokens 8000 --song-tokens 7500`
+
+#### Preset 3: Extended Progressive Epic (~5:30 – 7:00 | ~8,500–10,500 tokens)
+* **Structure:** Full 12-section arc: `[intro] -> [verse 1] (8–10 lines) -> [pre-chorus] -> [chorus] -> [guitar riff] -> [verse 2] (8–10 lines) -> [pre-chorus] -> [chorus] -> [bridge] (8–10 lines) -> [guitar solo] -> [chorus] -> [outro]`
+* **CLI Budget:** `--score-tokens 12288 --song-tokens 30000` *(auto-clamped to native 24,576)*
+
+---
+
+## 4. Render Execution
 
 Once `style.txt` and `lyrics.txt` are written:
 
@@ -101,4 +113,4 @@ python3 render_yue.py \
   --song-tokens 30000 \
   -o output
 ```
-*(The script will automatically clamp tokens to the native `24576` context window, configure Apple Silicon MPS or CUDA hardware, and output non-colliding folders `output_take1`, `output_take2`, etc.)*
+*(The script automatically applies context window clamping, initializes Apple Silicon MPS / CUDA memory offloading, and auto-increments output directories).*
