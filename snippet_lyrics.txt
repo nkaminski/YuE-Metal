@@ -1,0 +1,15 @@
+[verse]
+Living life inside the sandbox, standard user on the grid
+Every daemon locked down tight beneath the kernel's heavy lid
+Try to tune the network stack or pin a thread to core
+Get hit with Operation not permitted at the door
+
+[chorus]
+Elevate me to the top of the tree
+Where the root is the king and the memory's free
+Push the clock to the redline, set the governors free
+We are riding the wave to escape velocity
+
+[outro]
+Privilege escalated
+Session terminated
