@@ -1,18 +1,22 @@
 # YuE2 Generalized Pipeline & Extended-Duration Renderer
 
-A clean, production-grade two-script pipeline for bootstrapping and rendering music with the [YuE2](https://github.com/multimodal-art-projection/YuE) model on Apple Silicon (MPS), NVIDIA CUDA, or CPU.
+A production-grade, hardware-resilient pipeline for bootstrapping and rendering extended music with the [YuE2](https://github.com/multimodal-art-projection/YuE) (3B) model on Apple Silicon (MPS), NVIDIA CUDA, and CPU.
+
+---
 
 ## Key Features
 
 - **Decoupled Architecture**:
   - `setup_yue.py`: Environment bootstrapper that validates prerequisites (`git`, `git-lfs`, `ffmpeg`), builds an isolated virtual environment (`.venv_yue`), clones `YuE`, and installs it in editable mode (`pip install -e .`).
-  - `render_yue.py`: CLI inference driver accepting external style and lyrics text files.
-- **Hardware Agnostic**:
-  - Automatically selects `mps` on Apple Silicon, `cuda` on NVIDIA GPUs, or `cpu` as fallback without brittle CUDA mocking.
-- **Stage Direction Cleaning**:
+  - `render_yue.py`: Production CLI inference driver accepting external style and lyrics text files.
+- **Hardware Agnostic & Apple Silicon Resilient**:
+  - Automatically selects `mps` on Apple Silicon, `cuda` on NVIDIA GPUs, or `cpu` as fallback.
+  - **MPS Unified Memory Protection**: Solves Apple Silicon `MPSAllocator` high-watermark OOM crashes during ODE synthesis by setting `PYTORCH_MPS_HIGH_WATERMARK_RATIO=0.0`, enabling `offload_ar=True`, aliasing `torch.cuda.empty_cache = torch.mps.empty_cache`, and hooking cache flushes before/after ODE steps and VAE decode.
+- **Stage Direction Cleaning & Solo Preservation**:
   - Automatically normalizes verbose section headers (e.g. `[Verse 1: Driving Rock]` $\rightarrow$ `[verse]`, `[Chorus - Full Band]` $\rightarrow$ `[chorus]`) and strips standalone parenthetical directions (`(Dramatic synth arpeggios...)`) so the model doesn't vocalize stage cues.
+  - Preserves instrument-specific solo headers like `[guitar solo]`, `[synth solo]`, and `[guitar riff]`, allowing the symbolic score planner to arrange dedicated instrumental solos.
 - **Deterministic Context & Token Limit Management**:
-  - Overrides Stage 1 (ABC score planning, default 12,288 tokens) and Stage 2 (semantic audio generation, default 30,000 tokens) via YuE2's native protocol.
+  - Overrides Stage 1 (ABC score planning) and Stage 2 (semantic audio generation) via YuE2's native protocol.
   - **Native Context Clamping (`--clamp-to-context`, default)**: Dynamically bounds `semantic.max_tokens` to `24576 - len(prefix)` (~12+ minutes of audio) to guarantee generations remain strictly inside the model's trained 24,576 RoPE context window without over-allocating KV cache memory.
   - **Opt-In Extrapolation (`--allow-context-extrapolation`)**: Allows generations to exceed 24,576 tokens via in-memory context expansion when requested.
 - **Safe Directory Handling & Exit Code Management**:
@@ -42,7 +46,50 @@ python3 render_yue.py \
   -o output
 ```
 
-### CLI Arguments for `render_yue.py`
+---
+
+## Track Length Estimation & Anti-Truncation Rules
+
+YuE2 generates audio at an exact acoustic token rate:
+$$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{1{,}500\text{ tokens} = 1\text{ minute of audio}})$$
+
+> [!CAUTION]
+> **The Anti-Truncation Law:** Never attempt to shorten a song by simply reducing `--song-tokens`. The autoregressive model does not compress music to fit a smaller token budget; it will simply cut off mid-measure or mid-sentence with `"truncated": true`. To shorten a song without truncation, you **must prune the lyrics structure** and ensure `--song-tokens` has at least a **1,000–1,500 token buffer** above the estimated length so the model emits `MUSIC_END` naturally.
+
+### Duration & Structure Presets
+
+Target Duration | Section Structure | Total Tokens | Recommended CLI Arguments
+:--- | :--- | :--- | :---
+**Concise / Radio Edit**<br>(~2:00 – 2:45) | `[intro]`<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[outro]` (2 lines) | ~3,000–4,000 | `--score-tokens 6000`<br>`--song-tokens 5000`
+**Standard Album Track**<br>(~3:15 – 4:00) | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
+**Extended / Progressive Epic**<br>(~5:30 – 7:00) | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000` *(auto-clamped)*
+
+---
+
+## Style Prompt Architecture (`style.txt`)
+
+YuE2 conditions its musical output through a single comma-separated paragraph. The model weights the **first 3 to 5 tags most heavily**.
+
+```text
+[Primary Genre & Dominant Subgenre], [Lead Instruments First], [Rhythm & Bass Foundation], [Production / Secondary Accents], [BPM], [Vocal Delivery & Gender Specifications].
+```
+
+**Example (Guitar-Forward High Energy):**
+```text
+Heavy Distorted Electric Guitars, Screaming High-Gain Lead Guitar Solo, Fast Driving Hard Rock Guitar Riffs, Up-Tempo Alternative Metal, High-Energy Electronic Rock, Pendulum Style, Industrial Metal, Rapid Live Rock Drums, Punchy Driving Bass Guitar, Darksynth Accents, 184 BPM. Rapid articulate rhythmic melodic-rap male verses, urgent soaring gritty rock vocals on chorus.
+```
+
+---
+
+## Agent & LLM Skills
+
+This repository includes guidelines and skills for LLM coding agents:
+- **`GEMINI.md`**: Native workspace guidelines automatically loaded by Gemini agents.
+- **`skills/yue-song-crafter/SKILL.md`**: Specialized skill with genre templates, meter guidelines, and section sequencing.
+
+---
+
+## CLI Arguments for `render_yue.py`
 
 | Flag | Description | Default |
 | :--- | :--- | :--- |
