@@ -110,3 +110,5 @@ Thumbs.db
 *.sublime-project
 *.sublime-workspace
 .pytest_cache/
+*.swp
+.*.swp
