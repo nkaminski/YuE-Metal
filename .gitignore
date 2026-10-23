@@ -1,0 +1,31 @@
+# Byte-compiled / optimized files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Isolated virtual environments
+.venv*/
+venv/
+ENV/
+
+# Cloned YuE repositories & legacy workspace directories
+YuE/
+yue_macos_workspace/
+
+# Generated tracks, artifacts, and temporary request payloads
+output*/
+runs/
+request.json
+*.flac
+*.wav
+*.mp3
+*.npy
+*.tmp
+
+# System and editor files
+.DS_Store
+.idea/
+.vscode/
+
+# Legacy monolithic prototype
+render_yue_macos.py
