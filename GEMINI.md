@@ -26,8 +26,9 @@ YuE2's symbolic score planner and semantic acoustic generator are conditioning-s
 ### Golden Rules for Style Prompts:
 1. **Front-Load Dominant Lead Instruments:** YuE2 weights the first 3–5 tokens most heavily. If the user wants heavy guitars, write `Heavy Distorted Electric Guitars, Lead Guitar Riffs, Hard Rock...` at the very beginning. If electronic, write `Darksynth, Synthwave, Vintage Analog Synths...` first.
 2. **Explicit BPM:** Always provide an explicit tempo (e.g., `172 BPM`, `128 BPM`, `90 BPM`).
-3. **Dual-Part Vocal Descriptions:** Specify both the verse delivery and chorus delivery (e.g., `Articulate rhythmic melodic-rap male verses; soaring, gritty, emotional rock vocals on pre-chorus and chorus`).
-4. **No Markdown:** Do not use bullet points, bold tags, or quotation marks inside `style.txt`.
+3. **Dual-Part Vocal Descriptions:** Specify delivery cleanly without genre-mixing words that trigger unwanted styles (e.g., avoid `melodic-rap` if you want pure rock).
+4. **Keep it Concise (10–15 Words Sweet Spot):** Avoid overloading with competing subgenres (e.g. mixing `Darksynth`, `Electronic Rock`, and `Pendulum Style` with rock guitars). Overly long prompts dilute attention and trigger synthetic cadences.
+5. **No Markdown:** Do not use bullet points, bold tags, or quotation marks inside `style.txt`.
 
 ---
 

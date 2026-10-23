@@ -207,6 +207,7 @@ def main() -> int:
     vae_id = sys.argv[4]
     device = sys.argv[5]
     allow_extrapolation = sys.argv[6] == "1"
+    ode_steps = int(sys.argv[7]) if len(sys.argv) > 7 else 32
 
     import torch
     if torch.backends.mps.is_available():
@@ -217,6 +218,10 @@ def main() -> int:
 
     request = json.loads(request_path.read_text(encoding="utf-8"))
     with YuE2Pipeline.from_pretrained(model_id, vae=vae_id, device=device, offload_ar=True) as pipe:
+        if ode_steps != 32:
+            from yue2.protocol import GenerationConfig
+            pipe.generation_config = GenerationConfig(ode_steps=ode_steps)
+
         # Flush MPS cache before and after synthesis and VAE decode
         orig_synthesize = pipe.synthesize
         def _safe_synthesize(semantic, *args, **kwargs):
@@ -323,6 +328,12 @@ def main() -> None:
         help="Optional deterministic integer RNG seed (default: YuE2's 831001).",
     )
     parser.add_argument(
+        "--ode-steps",
+        type=int,
+        default=32,
+        help="Number of ODE solver midpoint steps for audio synthesis (default: 32; lower e.g. 16 for fast preview snippets).",
+    )
+    parser.add_argument(
         "--device",
         choices=("auto", "mps", "cuda", "cpu"),
         default="auto",
@@ -414,6 +425,7 @@ def main() -> None:
         args.vae,
         args.device,
         "1" if args.allow_context_extrapolation else "0",
+        str(args.ode_steps),
     ]
 
     result = subprocess.run(cmd, cwd=str(repo_dir))

@@ -23,9 +23,9 @@ YuE2 conditions its musical output through a single comma-separated paragraph. *
 
 ### Ready-to-Use Genre Templates
 
-#### A. High-Gain Rock / Alternative Metal
+#### A. High-Gain Rock / Alternative Rock (The 11-Word Sweet Spot)
 ```text
-Heavy Distorted Electric Guitars, Screaming High-Gain Lead Guitar Solo, Driving Hard Rock Guitar Riffs, Alternative Metal, Post-Grunge, Heavy Live Rock Drums, Punchy Bass Guitar, 168 BPM. Gritty male rock vocals on verses, soaring emotional melodic vocals on chorus.
+Alternative Rock, Distorted Guitars, Heavy Live Drums, 175 BPM. Gritty male rock vocals.
 ```
 
 #### B. Cinematic Big Beat / Electronic Rock (Pendulum / Prodigy Style)
