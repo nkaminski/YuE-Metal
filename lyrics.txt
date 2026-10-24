@@ -1,8 +1,6 @@
 [verse]
 Living life inside the sandbox, standard user on the grid
 Every daemon locked down tight beneath the kernel's heavy lid
-Try to tune the network stack or pin a thread to core
-Get hit with Operation not permitted at the door
 Look, I don't need a sandwich, keep the comic strip cliches
 I'm chasing microsecond edges through the silicon maze
 One simple prefix at the prompt to cut the red tape through
@@ -33,8 +31,6 @@ Now I'm piping in an agent, feeding tokens to the brain
 Let the temperature climb up, let the randomness rain
 It's stochastic excitement, pure electric roulette
 Compiling custom modules that I haven't vetted yet
-Delta-hedging my configurations, praying that it holds
-While the model's tuning voltages in terminal bold
 
 [pre-chorus]
 Type the secret in the blind, no asterisks on screen
