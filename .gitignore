@@ -55,7 +55,6 @@ runs/
 artifacts/
 yue_macos_workspace/
 YuE/
-render_yue_macos.py
 *.tmp
 
 # ==============================================================================
