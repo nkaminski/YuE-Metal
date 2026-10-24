@@ -83,6 +83,10 @@ $$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{
 * **Do NOT lower `--song-tokens` to make a song shorter.** The autoregressive model generates bars sequentially according to the symbolic score. If the lyrics require 6 minutes and you clamp at 3 minutes, the song will cut off mid-measure with `"truncated": true`.
 * **To produce a shorter song naturally:** Shorten the section count and lines in `lyrics.txt`. Then set `--song-tokens` with a **1,000–1,500 token buffer** above the estimated token count to guarantee that the model hits `MUSIC_END` naturally.
 
+> [!IMPORTANT]
+> **Default Duration Policy (The 5:30 Rule):**
+> Agents must **NEVER** recommend, default to, or author tracks over **5:30** (~8,000 semantic tokens) unless the user **expressly requests** an extended or progressive epic. Standard recommendations should target **2:30–4:00** (up to 5:00 max) to strictly uphold **The One Solve Rule** (synthesis entirely within Chunk 0, zero chunk seams, zero latent blending).
+
 ### Target Duration Formulas & Presets:
 
 #### Preset 1: Concise / Radio Edit (~2:00 – 2:45 | ~3,000–4,000 tokens)
@@ -90,12 +94,14 @@ $$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{
 * **Solos:** None (only short vocal hooks).
 * **CLI Budget:** `--score-tokens 6000 --song-tokens 5000`
 
-#### Preset 2: Standard Album Track (~3:15 – 4:00 | ~4,800–6,000 tokens)
+#### Preset 2: Standard Album Track (~3:15 – 4:00 | ~4,800–6,000 tokens) — *Recommended Default*
 * **Structure:** `[intro] -> [verse 1] (4–6 lines) -> [pre-chorus] (4 lines) -> [chorus] -> [verse 2] -> [pre-chorus] -> [chorus] -> [bridge] (4 lines) -> [chorus] -> [outro]`
 * **Solos:** Optional short guitar/synth fill between verses.
 * **CLI Budget:** `--score-tokens 8000 --song-tokens 7500`
 
-#### Preset 3: Extended Progressive Epic (~5:30 – 7:00 | ~8,500–10,500 tokens)
+#### Preset 3: Extended Progressive Epic (~5:30 – 7:00 | ~8,500–10,500 tokens) — *Opt-In Only (Explicit User Request Required)*
+> [!WARNING]
+> **Do NOT recommend or default to this preset.** Only use this structure if the user explicitly asks for an extended, long-form, or 5+ minute epic track. When explicitly requested, agents must mandate `--cot melody` to expand Chunk 0 capacity to 7:07, preventing multi-chunk phase pops without latent blending.
 * **Structure:** Full 12-section arc: `[intro] -> [verse 1] (8–10 lines) -> [pre-chorus] -> [chorus] -> [guitar riff] -> [verse 2] (8–10 lines) -> [pre-chorus] -> [chorus] -> [bridge] (8–10 lines) -> [guitar solo] -> [chorus] -> [outro]`
 * **CLI Budget:** `--score-tokens 12288 --song-tokens 30000 --cot melody` *(auto-clamped; melody mode preserves single ODE solve)*
 
@@ -105,9 +111,9 @@ $$\text{Max Single-Chunk Frames} = \frac{24{,}576 - \text{prefix\_tokens} - 3}{2
 
 If a track exceeds this limit, synthesis splits into multiple chunks with independent noise vectors, producing an audible chunk seam.
 * **To ensure a single continuous ODE solve without seams:**
-  * For tracks up to 5:30, standard settings fit within Chunk 0.
-  * For extended tracks (>5:30), pass `--cot melody` to reduce prefix overhead from ~6,800 to ~3,200 tokens, expanding single-chunk capacity to **7 minutes 7 seconds**.
-  * Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
+  * **Default Policy:** Always keep songs $\le 5\text{m } 30\text{s}$ so the entire render fits in Chunk 0 with standard settings.
+  * **Extended Tracks (>5:30, only when expressly requested):** Pass `--cot melody` to reduce prefix overhead from ~6,800 to ~3,200 tokens, expanding single-chunk capacity to **7 minutes 7 seconds (10,686 frames)**.
+  * **Post-Processing:** Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
 
 ---
 
