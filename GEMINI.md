@@ -10,6 +10,7 @@ When asked to generate songs, write lyrics, craft musical prompts, or invoke the
 
 * **`setup_yue.py`**: Environment bootstrap script (`git`, `git-lfs`, `ffmpeg`, virtualenv `.venv_yue`, editable `YuE` installation).
 * **`render_yue.py`**: Production CLI driver that handles hardware routing (`device="auto"`), native context clamping (`<= 24576` tokens), and token limit overrides.
+* **`clean_intro.sh`**: Audio post-processing script that trims leading spoken/phoneme artifacts, applies an anti-pop micro-fade, and exports radio-ready 24-bit FLAC & 320k MP3.
 * **`style.txt`**: External plain text file containing genre tags, instrumentation, BPM, and vocal delivery specifications.
 * **`lyrics.txt`**: External plain text file containing structured lyrics and section headers.
 

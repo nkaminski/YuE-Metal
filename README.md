@@ -46,6 +46,18 @@ python3 render_yue.py \
   -o output
 ```
 
+### 3. Clean & Master Intro (Post-Processing)
+
+If a render has a muffled spoken intro, phoneme flutter, or delay before the first measure:
+
+```bash
+# Auto-detects latest take and trims to clean riff start (exports FLAC & 320k MP3):
+./clean_intro.sh
+
+# Or clean a specific take with custom timestamp:
+./clean_intro.sh output_take4/audio.flac 17.2
+```
+
 ---
 
 ## Track Length Estimation & Anti-Truncation Rules
