@@ -74,7 +74,17 @@ Target Duration | Section Structure | Total Tokens | Recommended CLI Arguments
 :--- | :--- | :--- | :---
 **Concise / Radio Edit**<br>(~2:00 – 2:45) | `[intro]`<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[outro]` (2 lines) | ~3,000–4,000 | `--score-tokens 6000`<br>`--song-tokens 5000`
 **Standard Album Track**<br>(~3:15 – 4:00) | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
-**Extended / Progressive Epic**<br>(~5:30 – 7:00) | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000` *(auto-clamped)*
+**Extended / Progressive Epic**<br>(~5:30 – 7:00) | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000`<br>`--cot melody` *(One Solve)*
+
+### The One Solve Law (Preventing Acoustic Seams)
+YuE2 computes acoustic ODE flow matching with a chunk capacity of:
+$$\text{Max Single-Chunk Frames} = \frac{24{,}576 - \text{prefix\_tokens} - 3}{2}$$
+
+If a track exceeds this limit, synthesis splits into multiple chunks with independent noise vectors, producing an audible chunk seam.
+* **To ensure a single continuous ODE solve without seams:**
+  * For tracks up to 5:30, standard settings fit within Chunk 0.
+  * For extended tracks (>5:30), pass `--cot melody` to reduce prefix overhead from ~6,800 to ~3,200 tokens, expanding single-chunk capacity to **7 minutes 7 seconds**.
+  * Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
 
 ---
 

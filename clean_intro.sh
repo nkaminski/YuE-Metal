@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# clean_intro.sh: Audio Intro Trimmer & Mastering Utility for YuE2
+# clean_intro.sh: Audio Intro/Outro Trimmer & Mastering Utility for YuE2
 #
 # Trims leading vocal/phoneme artifacts or awkward spoken intros from rendered
-# tracks, applies an anti-pop micro-fade-in, and exports clean 24-bit FLAC
-# and high-bitrate MP3 files.
+# tracks, supports clean rock climax endings, applies anti-pop micro-fades,
+# and exports clean 24-bit FLAC and high-bitrate MP3 files.
 # ==============================================================================
 set -euo pipefail
 
@@ -23,7 +23,9 @@ Arguments:
 Options:
   -i, --input PATH       Explicit path to input audio file
   -s, --start TIME       Start timestamp to begin playback (default: ${DEFAULT_START})
+  -e, --end TIME         Optional end timestamp to cut outro (e.g. 00:05:53.7 or 353.7)
   -f, --fade SECONDS     Fade-in duration in seconds to prevent click/pop (default: ${DEFAULT_FADE})
+  --fade-out SECONDS     Fade-out duration if --end is used (default: 1.7)
   -o, --output PATH      Explicit path for cleaned FLAC output
   --no-mp3               Skip generating companion 320kbps MP3
   -h, --help             Show this help message and exit
@@ -32,8 +34,8 @@ Examples:
   # Auto-clean the latest take using default 17.2s rock drop:
   ./clean_intro.sh
 
-  # Clean a specific take with custom start timestamp:
-  ./clean_intro.sh output_take4/audio.flac 17.2
+  # Clean take 4 with natural rock ending at the chorus climax:
+  ./clean_intro.sh output_take4/audio.flac 17.2 -e 353.7
 
   # Custom 10-second trim with explicit flags:
   ./clean_intro.sh -i output_take2/audio.flac -s 12.5 -o output_take2/clean.flac
@@ -50,7 +52,9 @@ fi
 
 INPUT=""
 START_TIME=""
+END_TIME=""
 FADE_DUR="$DEFAULT_FADE"
+FADE_OUT_DUR="1.7"
 CUSTOM_OUT=""
 GEN_MP3=true
 
@@ -68,8 +72,16 @@ while [[ $# -gt 0 ]]; do
             START_TIME="$2"
             shift 2
             ;;
+        -e|--end)
+            END_TIME="$2"
+            shift 2
+            ;;
         -f|--fade)
             FADE_DUR="$2"
+            shift 2
+            ;;
+        --fade-out)
+            FADE_OUT_DUR="$2"
             shift 2
             ;;
         -o|--output)
@@ -96,7 +108,6 @@ done
 
 # --- 3. Resolve Input File ---
 if [[ -z "$INPUT" ]]; then
-    # Auto-detect newest output_take* or output directory
     LATEST_TAKE=$(ls -td output_take* output 2>/dev/null | head -n 1 || true)
     if [[ -n "$LATEST_TAKE" && -f "$LATEST_TAKE/audio.flac" ]]; then
         INPUT="$LATEST_TAKE/audio.flac"
@@ -116,13 +127,10 @@ fi
 
 START_TIME="${START_TIME:-$DEFAULT_START}"
 DIR=$(dirname "$INPUT")
-BASENAME=$(basename "$INPUT")
-STEM="${BASENAME%.*}"
 
 # --- 4. Resolve Output Paths ---
 if [[ -n "$CUSTOM_OUT" ]]; then
     OUT_FLAC="$CUSTOM_OUT"
-    OUT_DIR=$(dirname "$OUT_FLAC")
     OUT_STEM="${CUSTOM_OUT%.*}"
 else
     OUT_FLAC="$DIR/audio_master_clean.flac"
@@ -130,19 +138,33 @@ else
 fi
 OUT_MP3="${OUT_STEM}.mp3"
 
-echo "[*] Cleaning YuE2 track intro:"
+echo "[*] Mastering YuE2 audio:"
 echo "    Input        : $INPUT"
-echo "    Trim offset  : $START_TIME"
+echo "    Start offset : $START_TIME"
+[[ -n "$END_TIME" ]] && echo "    End cutoff   : $END_TIME"
 echo "    Fade-in      : ${FADE_DUR}s"
 echo "    Clean FLAC   : $OUT_FLAC"
 
-# --- 5. Run FFmpeg Processing ---
-# -ss before -i for fast seek to keyframe / sample
-# afade filter prevents clicks/pops on the initial cut
+# --- 5. Build Filter Complex & Process ---
+FFMPEG_ARGS=("-ss" "$START_TIME")
+[[ -n "$END_TIME" ]] && FFMPEG_ARGS+=("-to" "$END_TIME")
+FFMPEG_ARGS+=("-i" "$INPUT")
+
+AUDIO_FILTER="afade=t=in:ss=0:d=${FADE_DUR}"
+if [[ -n "$END_TIME" ]]; then
+    # Calculate duration of the cut segment for fade-out placement
+    DUR_RAW=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$INPUT" 2>/dev/null || echo "0")
+    # If END_TIME is numeric, use it; otherwise let ffmpeg handle fade
+    if [[ "$END_TIME" =~ ^[0-9]+(\.[0-9]+)?$ && "$START_TIME" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+        SEG_DUR=$(awk -v e="$END_TIME" -v s="$START_TIME" 'BEGIN {print e - s}')
+        FADE_START=$(awk -v d="$SEG_DUR" -v f="$FADE_OUT_DUR" 'BEGIN {print (d - f > 0 ? d - f : 0)}')
+        AUDIO_FILTER="${AUDIO_FILTER},afade=t=out:st=${FADE_START}:d=${FADE_OUT_DUR}"
+    fi
+fi
+
 ffmpeg -y -v warning \
-    -ss "$START_TIME" \
-    -i "$INPUT" \
-    -af "afade=t=in:ss=0:d=${FADE_DUR}" \
+    "${FFMPEG_ARGS[@]}" \
+    -af "$AUDIO_FILTER" \
     -c:a flac \
     "$OUT_FLAC"
 

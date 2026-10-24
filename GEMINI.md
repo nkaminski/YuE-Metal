@@ -78,6 +78,17 @@ Target Duration | Section Structure | Total Tokens | CLI Arguments
 **Standard Album Track**<br>(~3:15 – 4:00) | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
 **Extended / Progressive Epic**<br>(~5:30 – 7:00) | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000` *(auto-clamped)*
 
+### The One Solve Law (Preventing Acoustic Chunk Seams):
+YuE2's acoustic flow matching generates audio in discrete ODE chunks:
+$$\text{Max Single-Chunk Frames} = \frac{24{,}576 - \text{prefix\_tokens} - 3}{2}$$
+
+> [!IMPORTANT]
+> **The One Solve Law:** When a song's duration exceeds the single-chunk frame limit, YuE2 splits acoustic synthesis into multiple chunks (Chunk 0, Chunk 1, etc.) solved with independent noise tensors and concatenated without crossfade, creating an audible phase pop or acoustic discontinuity at the seam (as heard around 5:37 in unoptimized tracks).
+> * **To guarantee seamless, continuous audio (The One Solve Rule):**
+>   1. **For standard tracks ($\le 5\text{m } 30\text{s}$):** Use standard settings; the entire song naturally fits in Chunk 0.
+>   2. **For extended 6+ to 7+ minute epics:** Set `--cot melody` (instead of `--cot full`). Melody-only score planning reduces prefix tokens from ~6,800 to ~3,200, which **expands the single ODE solve capacity from 5m 54s to 7 minutes 7 seconds (10,686 frames)**, rendering the entire epic in a single continuous ODE solve with zero chunk seams!
+>   3. **Post-Processing:** Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude songs on clean rock chord climaxes.
+
 ---
 
 ## 5. Execution Workflow

@@ -97,7 +97,17 @@ $$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{
 
 #### Preset 3: Extended Progressive Epic (~5:30 – 7:00 | ~8,500–10,500 tokens)
 * **Structure:** Full 12-section arc: `[intro] -> [verse 1] (8–10 lines) -> [pre-chorus] -> [chorus] -> [guitar riff] -> [verse 2] (8–10 lines) -> [pre-chorus] -> [chorus] -> [bridge] (8–10 lines) -> [guitar solo] -> [chorus] -> [outro]`
-* **CLI Budget:** `--score-tokens 12288 --song-tokens 30000` *(auto-clamped to native 24,576)*
+* **CLI Budget:** `--score-tokens 12288 --song-tokens 30000 --cot melody` *(auto-clamped; melody mode preserves single ODE solve)*
+
+### The One Solve Law (Preventing Acoustic Seams)
+YuE2 computes acoustic ODE flow matching with a chunk capacity of:
+$$\text{Max Single-Chunk Frames} = \frac{24{,}576 - \text{prefix\_tokens} - 3}{2}$$
+
+If a track exceeds this limit, synthesis splits into multiple chunks with independent noise vectors, producing an audible chunk seam.
+* **To ensure a single continuous ODE solve without seams:**
+  * For tracks up to 5:30, standard settings fit within Chunk 0.
+  * For extended tracks (>5:30), pass `--cot melody` to reduce prefix overhead from ~6,800 to ~3,200 tokens, expanding single-chunk capacity to **7 minutes 7 seconds**.
+  * Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
 
 ---
 
