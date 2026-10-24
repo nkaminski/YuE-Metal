@@ -23,7 +23,7 @@ Five minutes on the clock to leave the baseline far behind
 [chorus]
 Elevate me to the top of the tree
 Where the root is the king and the memory's free
-Push the clock to the redline, set the governors free
+Lock the scaling governors on max frequency
 We are riding the wave to escape velocity
 One slip of the finger at the point of no return
 Watch the server crash and the application burn
@@ -53,7 +53,7 @@ As the agent writes directly to the production spine
 [chorus]
 Elevate me to the top of the tree
 Where the root is the king and the memory's free
-Push the clock to the redline, set the governors free
+Lock the scaling governors on max frequency
 We are riding the wave to escape velocity
 One slip of the finger at the point of no return
 Watch the server crash and the application burn
@@ -76,7 +76,7 @@ Will we brick the whole array or will we finally take flight
 [chorus]
 Elevate me to the top of the tree
 Where the root is the king and the memory's free
-Push the clock to the redline, set the governors free
+Lock the scaling governors on max frequency
 We are riding the wave to escape velocity
 One slip of the finger at the point of no return
 Watch the server crash and the application burn
