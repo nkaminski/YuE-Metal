@@ -3,6 +3,10 @@ Living life inside the sandbox, standard user on the grid
 Every daemon locked down tight beneath the kernel's heavy lid
 Try to tune the network stack or pin a thread to core
 Get hit with Operation not permitted at the door
+Can't even tweak the clock speeds or bypass the default cage
+Without begging for clearance on the manual page
+Look, I don't need a sandwich, keep the comic strip cliches
+I'm chasing microsecond edges through the silicon maze
 One simple prefix at the prompt to cut the red tape through
 Four letters at the terminal, there's nothing I can't do
 
@@ -22,6 +26,8 @@ Watch the server crash and the application burn
 Yeah, we're flying so close to the silicon sun
 Look at what the superuser's done
 
+[guitar riff]
+
 [verse]
 Super user do, yeah, that's the literal translation
 Rewriting kernel parameters across the whole station
@@ -29,6 +35,10 @@ Now I'm piping in an agent, feeding tokens to the brain
 Let the temperature climb up, let the randomness rain
 It's stochastic excitement, pure electric roulette
 Compiling custom modules that I haven't vetted yet
+Injecting noise into the signal, yeah, the thrill is kind of slick
+Like a zero-day expiry when the gamma's running thick
+Delta-hedging my configurations, praying that it holds
+While the model's tuning voltages in terminal bold
 
 [pre-chorus]
 Type the secret in the blind, no asterisks on screen
@@ -45,6 +55,15 @@ One slip of the finger at the point of no return
 Watch the server crash and the application burn
 Yeah, we're flying so close to the silicon sun
 Look at what the superuser's done
+
+[bridge]
+We stand before the lecture that it gives us from the start
+Number one: Respect the privacy of others in the dark
+Number two: Think before you type, before the enter key is pressed
+Number three: With great power comes the ultimate test
+Yes, great responsibility for every single byte
+Flashing raw onto the metal, no safety net in sight
+Will we brick the whole array or will we finally take flight
 
 [guitar solo]
 
