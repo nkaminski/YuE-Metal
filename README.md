@@ -70,15 +70,16 @@ $$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{
 
 > [!IMPORTANT]
 > **Default Duration Policy (The 5:30 Rule):**
-> Agents and default presets strictly target **$\le$ 5:30** (typically 2:30–4:00). Never recommend or generate tracks exceeding 5:30 unless the user **expressly requests** an extended or progressive epic, upholding **The One Solve Rule** (Chunk 0 only, zero seams, zero latent blending).
+> Agents and default presets strictly target **$\le$ 5:30** (typically 2:30–4:30). Never recommend or generate tracks exceeding 5:30 unless the user **expressly requests** an extended or progressive epic, upholding **The One Solve Rule** (Chunk 0 only, zero seams, zero latent blending).
 
 ### Duration & Structure Presets
 
 Target Duration | Section Structure | Total Tokens | Recommended CLI Arguments
 :--- | :--- | :--- | :---
-**Concise / Radio Edit**<br>(~2:00 – 2:45) | `[intro]`<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[outro]` (2 lines) | ~3,000–4,000 | `--score-tokens 6000`<br>`--song-tokens 5000`
-**Standard Album Track**<br>(~3:15 – 4:00)<br>*(Recommended Default)* | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
-**Extended / Progressive Epic**<br>(~5:30 – 7:00)<br>*(Opt-In Only: Explicit Request Required)* | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000`<br>`--cot melody` *(One Solve)*
+**Concise / Radio Edit**<br>(~2:30 – 3:15) | ~18–22 vocal lines max<br>`[verse]` (4–6) $\rightarrow$ `[chorus]` (4) $\rightarrow$ `[verse]` (4–6) $\rightarrow$ `[chorus]` (4) | ~3,750–4,800 | `--score-tokens 6000`<br>`--song-tokens 5500`
+**Standard Album Track**<br>(~3:45 – 4:30)<br>*(Recommended Default)* | ~28–34 vocal lines total<br>Two 6-line verses, two pre-choruses, 3 choruses, 1 solo OR bridge | ~5,600–6,800 | `--score-tokens 8000`<br>`--song-tokens 7500`
+**Full Rock / Single-Solve Max**<br>(~4:45 – 5:15) | ~40–45 vocal lines total<br>Two verses, two pre-choruses, 3 choruses, bridge (5 lines), guitar solo, guitar riff | ~7,100–7,900 | `--score-tokens 8000`<br>`--song-tokens 8800`
+**Extended / Progressive Epic**<br>(~5:30 – 7:00)<br>*(Opt-In Only: Explicit Request Required)* | Full 12-section arc (55+ lines + extended bridge + extended solo) | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000`<br>`--cot melody` *(One Solve)*
 
 ### The One Solve Law (Preventing Acoustic Seams)
 YuE2 computes acoustic ODE flow matching with a chunk capacity of:

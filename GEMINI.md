@@ -64,23 +64,26 @@ $$\mathbf{25\text{ semantic tokens} = 1.0\text{ second of audio}}\quad (\mathbf{
 
 > [!IMPORTANT]
 > **Default Duration Policy (The 5:30 Rule):**
-> Agents must **NEVER** recommend, default to, or author tracks over **5:30** (~8,000 semantic tokens) unless the user **expressly requests** an extended or progressive epic. Standard recommendations should target **2:30–4:00** (up to 5:00 max) to strictly uphold **The One Solve Rule** (synthesis entirely within Chunk 0, zero chunk seams, zero latent blending).
+> Agents must **NEVER** recommend, default to, or author tracks over **5:30** (~8,000 semantic tokens) unless the user **expressly requests** an extended or progressive epic. Standard recommendations should target **2:30–4:30** (up to 5:00 max) to strictly uphold **The One Solve Rule** (synthesis entirely within Chunk 0, zero chunk seams, zero latent blending).
 
-### Component Duration Heuristics:
-* **Standard 4-line verse / chorus:** ~15–22 seconds (~375–550 tokens)
-* **Extended 8–10 line verse:** ~35–50 seconds (~875–1,250 tokens)
-* **Explicit solo (`[guitar solo]`, `[synth solo]`):** ~30–50 seconds (~750–1,250 tokens)
-* **Instrumental riff / fill (`[guitar riff]`):** ~10–15 seconds (~250–375 tokens)
-* **Intro / Outro:** ~10–25 seconds (~250–600 tokens) each
-* **Tempo Factor:** Higher BPM (170–190 BPM) compresses measures into fewer physical seconds; lower BPM (70–100 BPM) expands duration.
+### Empirical Component Estimation Heuristics (Calibrated to Real Generative Behavior):
+YuE2 does not recite lyrics like speech; it sustains syllables, holds vowels, and inserts instrumental measure turnarounds:
+* **Per Sung Line (Rock/Pop at 160–180 BPM):** $\mathbf{\approx 125\text{–}150\text{ tokens}}$ ($\approx 5.0\text{–}6.0\text{s}$ per line including rhythm pickups).
+* **Short 4-line Section (Pre-Chorus / Short Verse):** $\mathbf{\approx 500\text{–}650\text{ tokens}}$ ($\approx 20\text{–}26\text{s}$).
+* **Medium 6-line Section (Standard Verse):** $\mathbf{\approx 750\text{–}900\text{ tokens}}$ ($\approx 30\text{–}36\text{s}$).
+* **Full 8-line Section (Full Chorus / Extended Verse):** $\mathbf{\approx 1{,}000\text{–}1{,}250\text{ tokens}}$ ($\approx 40\text{–}50\text{s}$).
+* **Dedicated Solo (`[guitar solo]`, `[synth solo]`):** $\mathbf{\approx 850\text{–}1{,}250\text{ tokens}}$ ($\approx 35\text{–}50\text{s}$, 16–24 bars).
+* **Instrumental Riff / Transition (`[guitar riff]`):** $\mathbf{\approx 300\text{–}500\text{ tokens}}$ ($\approx 12\text{–}20\text{s}$, 8–12 bars).
+* **Automatic Head & Tail (Crucial Factor):** Even when `[intro]` and `[outro]` tags are omitted, YuE2 *always* plans an initial pickup ($\approx 10\text{–}15\text{s}$) and final chord decay ($\approx 15\text{–}25\text{s}$), adding $\mathbf{\approx 600\text{–}900\text{ tokens}}$ ($\approx 25\text{–}35\text{s}$) of unavoidable instrumental audio!
 
 ### Duration & Structure Presets:
 
 Target Duration | Section Structure | Total Tokens | CLI Arguments
 :--- | :--- | :--- | :---
-**Concise / Radio Edit**<br>(~2:00 – 2:45) | `[intro]`<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[verse]` (4 lines)<br>`[chorus]` (4 lines)<br>`[outro]` (2 lines) | ~3,000–4,000 | `--score-tokens 6000`<br>`--song-tokens 5000`
-**Standard Album Track**<br>(~3:15 – 4:00)<br>*(Recommended Default)* | `[intro]`<br>`[verse]` (4–6 lines)<br>`[pre-chorus]` (4 lines)<br>`[chorus]` (4–6 lines)<br>`[verse]` (4–6 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (4 lines)<br>`[chorus]`<br>`[outro]` | ~4,800–6,000 | `--score-tokens 8000`<br>`--song-tokens 7500`
-**Extended / Progressive Epic**<br>(~5:30 – 7:00)<br>*(Opt-In Only: Explicit Request Required)* | `[intro]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[guitar riff]`<br>`[verse]` (8–10 lines)<br>`[pre-chorus]`<br>`[chorus]`<br>`[bridge]` (8–10 lines)<br>`[guitar solo]`<br>`[chorus]`<br>`[outro]` | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000`<br>`--cot melody` *(One Solve)*
+**Concise / Radio Edit**<br>(~2:30 – 3:15) | ~18–22 vocal lines max<br>`[verse]` (4–6) $\rightarrow$ `[chorus]` (4) $\rightarrow$ `[verse]` (4–6) $\rightarrow$ `[chorus]` (4) | ~3,750–4,800 | `--score-tokens 6000`<br>`--song-tokens 5500`
+**Standard Album Track**<br>(~3:45 – 4:30)<br>*(Recommended Default)* | ~28–34 vocal lines total<br>Two 6-line verses, two pre-choruses, 3 choruses, 1 solo OR bridge | ~5,600–6,800 | `--score-tokens 8000`<br>`--song-tokens 7500`
+**Full Rock / Single-Solve Max**<br>(~4:45 – 5:15) | ~40–45 vocal lines total<br>Two verses, two pre-choruses, 3 choruses, bridge (5 lines), guitar solo, guitar riff | ~7,100–7,900 | `--score-tokens 8000`<br>`--song-tokens 8800`
+**Extended / Progressive Epic**<br>(~5:30 – 7:00)<br>*(Opt-In Only: Explicit Request Required)* | Full 12-section arc (55+ lines + extended bridge + extended solo) | ~8,500–10,500 | `--score-tokens 12288`<br>`--song-tokens 30000`<br>`--cot melody` *(One Solve)*
 
 ### The One Solve Law (Preventing Acoustic Chunk Seams):
 YuE2's acoustic flow matching generates audio in discrete ODE chunks:
