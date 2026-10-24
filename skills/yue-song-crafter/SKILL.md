@@ -122,11 +122,15 @@ If a track exceeds this limit, synthesis splits into multiple chunks with indepe
 Once `style.txt` and `lyrics.txt` are written:
 
 ```bash
+# Simply run with defaults (uses style.txt & lyrics.txt, 8000 score tokens, 8800 full ODE chunk tokens):
+python3 render_yue.py
+
+# Or pass custom paths / token budgets:
 python3 render_yue.py \
   -s style.txt \
   -l lyrics.txt \
-  --score-tokens 12288 \
-  --song-tokens 30000 \
+  --score-tokens 8000 \
+  --song-tokens 8800 \
   -o output
 ```
 *(The script automatically applies context window clamping, initializes Apple Silicon MPS / CUDA memory offloading, and auto-increments output directories).*

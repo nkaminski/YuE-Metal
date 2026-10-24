@@ -5,7 +5,9 @@ Production Inference & Render CLI for YuE2 (`render_yue.py`).
 Architecture (Non-Destructive & Deterministic):
 1. Generalized CLI Wrapper:
    - Accepts `-s/--style-file` and `-l/--lyrics-file`.
-   - Configurable `--score-tokens` (default 12288) and `--song-tokens` (default 30000).
+   - Configurable `--score-tokens` (default 8000) and `--song-tokens` (default 8800,
+     sized for a full single ODE chunk capacity ~5m 52s).
+   - Automatically defaults `-s` to `style.txt` and `-l` to `lyrics.txt` if present.
    - Reads external text files, strips verbose stage directions
      (e.g., `[Verse 1: Driving Rock]` -> `[verse]`), and writes a reproducible `request.json`
      containing YuE2's native `abc_sampling` and `semantic_sampling` overrides.
@@ -75,8 +77,8 @@ def strip_stage_directions(lyrics: str) -> str:
 def build_request_payload(
     style_file: Path,
     lyrics_file: Path,
-    score_tokens: int,
-    song_tokens: int,
+    score_tokens: int = 8000,
+    song_tokens: int = 8800,
     cot: str = "full",
     strip_directions: bool = True,
     seed: int | None = None,
@@ -283,31 +285,42 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Production CLI for rendering extended YuE2 tracks from external style and lyrics files."
     )
+    default_style = (
+        Path("style.txt")
+        if Path("style.txt").is_file()
+        else (Path("sudo_style.txt") if Path("sudo_style.txt").is_file() else None)
+    )
+    default_lyrics = (
+        Path("lyrics.txt")
+        if Path("lyrics.txt").is_file()
+        else (Path("sudo_lyrics.txt") if Path("sudo_lyrics.txt").is_file() else None)
+    )
+
     parser.add_argument(
         "-s",
         "--style-file",
         type=Path,
-        required=True,
-        help="Path to the text file containing style/genre tags.",
+        default=default_style,
+        help="Path to the text file containing style/genre tags (default: style.txt).",
     )
     parser.add_argument(
         "-l",
         "--lyrics-file",
         type=Path,
-        required=True,
-        help="Path to the text file containing song lyrics.",
+        default=default_lyrics,
+        help="Path to the text file containing song lyrics (default: lyrics.txt).",
     )
     parser.add_argument(
         "--score-tokens",
         type=int,
-        default=12288,
-        help="Stage-1 (ABC score planning) maximum token budget (default: 12288).",
+        default=8000,
+        help="Stage-1 (ABC score planning) maximum token budget (default: 8000 for full single-chunk score).",
     )
     parser.add_argument(
         "--song-tokens",
         type=int,
-        default=30000,
-        help="Stage-2 (audio semantic generation) maximum token budget (default: 30000; clamped to 24576 - prefix by default).",
+        default=8800,
+        help="Stage-2 (audio semantic generation) maximum token budget (default: 8800; full single ODE chunk capacity ~5m 52s).",
     )
     parser.add_argument(
         "--allow-context-extrapolation",
@@ -383,6 +396,17 @@ def main() -> None:
         help="Path to the cloned YuE repository directory.",
     )
     args = parser.parse_args()
+
+    if args.style_file is None or not args.style_file.is_file():
+        parser.error(
+            "Style file not specified and default 'style.txt' not found. "
+            "Please provide -s/--style-file."
+        )
+    if args.lyrics_file is None or not args.lyrics_file.is_file():
+        parser.error(
+            "Lyrics file not specified and default 'lyrics.txt' not found. "
+            "Please provide -l/--lyrics-file."
+        )
 
     # 1. Resolve environment without resolving the venv python symlink
     venv_python, repo_dir = resolve_environment(args.venv_dir, args.repo_dir)

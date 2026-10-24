@@ -119,10 +119,10 @@ This repository includes guidelines and skills for LLM coding agents:
 
 | Flag | Description | Default |
 | :--- | :--- | :--- |
-| `-s, --style-file` | Path to style/genre tags file *(required)* | - |
-| `-l, --lyrics-file` | Path to lyrics file *(required)* | - |
-| `--score-tokens` | Stage 1 (ABC score planning) token limit | `12288` |
-| `--song-tokens` | Stage 2 (audio generation) token limit | `30000` |
+| `-s, --style-file` | Path to style/genre tags file | `style.txt` |
+| `-l, --lyrics-file` | Path to lyrics file | `lyrics.txt` |
+| `--score-tokens` | Stage 1 (ABC score planning) token limit | `8000` |
+| `--song-tokens` | Stage 2 (audio generation) token limit (full ODE chunk) | `8800` |
 | `--allow-context-extrapolation` | Allow context to exceed 24,576 instead of clamping | `False` |
 | `--cot` | Chain-of-thought score planning mode (`full`, `melody`, `off`) | `full` |
 | `-o, --output` | Base output directory (auto-increments `output_takeN`) | `./output` |

@@ -101,8 +101,10 @@ When tasked with generating a song:
 1. Estimate target duration (default to $\le$ 5:30; do not recommend >5:30 unless expressly requested) and choose the appropriate section structure and verse line count.
 2. Write the prompt to `style.txt` (or `<track>_style.txt`).
 3. Write the structured lyrics to `lyrics.txt` (or `<track>_lyrics.txt`).
-4. Execute `render_yue.py` with matched token budgets:
+4. Execute `render_yue.py` (defaults to `--score-tokens 8000` and `--song-tokens 8800`, sized for a full ODE chunk):
    ```bash
-   python3 render_yue.py -s style.txt -l lyrics.txt --score-tokens 12288 --song-tokens 30000
+   python3 render_yue.py
+   # Or with explicit overrides:
+   python3 render_yue.py -s style.txt -l lyrics.txt --score-tokens 8000 --song-tokens 8800
    ```
 5. Output directories auto-increment (`output_take1`, `output_take2`, ...) preventing folder collisions.
