@@ -56,9 +56,9 @@ yue-clean = "yue_metal.cli:clean_cli"
 yue-setup = "yue_metal.cli:setup_cli"
 
 [project.urls]
-Homepage = "https://github.com/nashkaminski/YuE"
-Repository = "https://github.com/nashkaminski/YuE"
-"Bug Tracker" = "https://github.com/nashkaminski/YuE/issues"
+Homepage = "https://github.com/nkaminski/YuE"
+Repository = "https://github.com/nkaminski/YuE"
+"Bug Tracker" = "https://github.com/nkaminski/YuE/issues"
 "Upstream Model" = "https://huggingface.co/m-a-p/YuE2-3B"
 "Upstream Repo" = "https://github.com/multimodal-art-projection/YuE"
 

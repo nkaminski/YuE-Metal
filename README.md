@@ -101,7 +101,7 @@ sudo apt update && sudo apt install -y git git-lfs ffmpeg
 Run the self-contained environment setup script. It validates prerequisites, creates an isolated virtual environment (`.venv_yue`), clones the upstream `YuE` repository, and installs all dependencies in editable mode:
 
 ```bash
-git clone https://github.com/nashkaminski/YuE.git yue-metal
+git clone https://github.com/nkaminski/YuE.git yue-metal
 cd yue-metal
 python3 -m yue_metal setup
 # Or if installed via pip:
