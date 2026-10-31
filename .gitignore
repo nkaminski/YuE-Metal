@@ -55,6 +55,7 @@ runs/
 artifacts/
 yue_macos_workspace/
 YuE/
+reconvergence*
 *.tmp
 
 # ==============================================================================

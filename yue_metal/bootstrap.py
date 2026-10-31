@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """
-Environment Setup Script for YuE2 (`setup_yue.py`).
-
-Responsibilities:
-1. Check for required system prerequisites (`git`, `git-lfs`, `ffmpeg`) and warn if missing.
-2. Create an isolated Python virtual environment (`.venv_yue`).
-3. Clone the official `multimodal-art-projection/YuE` repository if it does not exist.
-4. Install the `yue2` package into the virtual environment in editable mode (`pip install -e .`).
+Environment bootstrap utility for YuE2 (`yue_metal.bootstrap`).
+Validates system prerequisites, initializes virtualenvs, and installs YuE.
 """
+from __future__ import annotations
 
 import argparse
 import shutil
@@ -15,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SCRIPT_DIR = Path(__file__).resolve().parent
+SCRIPT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_VENV_DIR = SCRIPT_DIR / ".venv_yue"
 DEFAULT_REPO_DIR = SCRIPT_DIR / "YuE"
 YUE_GIT_URL = "https://github.com/multimodal-art-projection/YuE.git"
@@ -89,12 +85,17 @@ def install_yue_editable(venv_python: Path, repo_dir: Path) -> None:
     print(f"[*] Installing YuE2 in editable mode (`pip install -e .`) inside {repo_dir}...")
     subprocess.check_call([str(venv_python), "-m", "pip", "install", "-e", "."], cwd=str(repo_dir))
 
-    # Verify import works cleanly
+    # Verify import and check hardware backend
     subprocess.check_call(
         [
             str(venv_python),
             "-c",
-            "import yue2; print(f'[+] Verified yue2 installation at: {yue2.__file__}')",
+            "import yue2, torch; "
+            "mps_avail = hasattr(torch.backends, 'mps') and torch.backends.mps.is_available(); "
+            "cuda_avail = torch.cuda.is_available(); "
+            "backend = 'Apple Silicon (MPS)' if mps_avail else ('NVIDIA CUDA' if cuda_avail else 'CPU fallback'); "
+            "print(f'[+] Verified yue2 installation at: {yue2.__file__}'); "
+            "print(f'    PyTorch version: {torch.__version__} | Active backend: {backend}')",
         ]
     )
 
@@ -114,29 +115,6 @@ def bootstrap_workspace(
     return venv_python, repo_path
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Bootstrap the isolated Python environment and clone/install YuE2."
-    )
-    parser.add_argument(
-        "--venv-dir",
-        type=Path,
-        default=DEFAULT_VENV_DIR,
-        help=f"Path to the virtual environment directory (default: {DEFAULT_VENV_DIR})",
-    )
-    parser.add_argument(
-        "--repo-dir",
-        type=Path,
-        default=DEFAULT_REPO_DIR,
-        help=f"Path to the YuE repository directory (default: {DEFAULT_REPO_DIR})",
-    )
-    args = parser.parse_args()
-
-    try:
-        bootstrap_workspace(venv_dir=args.venv_dir, repo_dir=args.repo_dir)
-    except Exception as exc:
-        sys.exit(f"[!] Setup failed: {exc}")
-
-
 if __name__ == "__main__":
-    main()
+    from yue_metal.cli import setup_cli
+    sys.exit(setup_cli())

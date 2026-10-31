@@ -8,9 +8,9 @@ When asked to generate songs, write lyrics, craft musical prompts, or invoke the
 
 ## 1. File Responsibilities in this Workspace
 
-* **`setup_yue.py`**: Environment bootstrap script (`git`, `git-lfs`, `ffmpeg`, virtualenv `.venv_yue`, editable `YuE` installation).
-* **`render_yue.py`**: Production CLI driver that handles hardware routing (`device="auto"`), native context clamping (`<= 24576` tokens), and token limit overrides.
-* **`clean_intro.sh`**: Audio post-processing script that trims leading spoken/phoneme artifacts, applies an anti-pop micro-fade, and exports radio-ready 24-bit FLAC & 320k MP3.
+* **`yue_metal/`**: Core Python package with modular components (`render`, `clean`, `bootstrap`, `cli`).
+* **`yue-render` / `python3 -m yue_metal`**: Production CLI driver that handles hardware routing (`device="auto"`), native context clamping (`<= 24576` tokens), and token limit overrides.
+* **`yue-clean` / `python3 -m yue_metal clean`**: Audio post-processing utility that trims leading spoken/phoneme artifacts, applies an anti-pop micro-fade, and exports radio-ready 24-bit FLAC & 320k MP3.
 * **`style.txt`**: External plain text file containing genre tags, instrumentation, BPM, and vocal delivery specifications.
 * **`lyrics.txt`**: External plain text file containing structured lyrics and section headers.
 
@@ -94,7 +94,7 @@ $$\text{Max Single-Chunk Frames} = \frac{24{,}576 - \text{prefix\_tokens} - 3}{2
 > * **To guarantee seamless, continuous audio (The One Solve Rule):**
 >   1. **Default Policy:** Always keep songs $\le 5\text{m } 30\text{s}$; the entire song naturally fits in Chunk 0 with zero seams.
 >   2. **For extended 6+ to 7+ minute epics (only when expressly requested):** Set `--cot melody` (instead of `--cot full`). Melody-only score planning reduces prefix tokens from ~6,800 to ~3,200, which **expands the single ODE solve capacity from 5m 54s to 7 minutes 7 seconds (10,686 frames)**, rendering the entire epic in a single continuous ODE solve with zero chunk seams!
->   3. **Post-Processing:** Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude songs on clean rock chord climaxes.
+>   3. **Post-Processing:** Use `yue-clean -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude songs on clean rock chord climaxes.
 
 ---
 
@@ -104,10 +104,10 @@ When tasked with generating a song:
 1. Estimate target duration (default to $\le$ 5:30; do not recommend >5:30 unless expressly requested) and choose the appropriate section structure and verse line count.
 2. Write the prompt to `style.txt` (or `<track>_style.txt`).
 3. Write the structured lyrics to `lyrics.txt` (or `<track>_lyrics.txt`).
-4. Execute `render_yue.py` (defaults to `--score-tokens 8000` and `--song-tokens 8800`, sized for a full ODE chunk):
+4. Execute `yue-render` (defaults to `--score-tokens 8000` and `--song-tokens 8800`, sized for a full ODE chunk):
    ```bash
-   python3 render_yue.py
+   yue-render
    # Or with explicit overrides:
-   python3 render_yue.py -s style.txt -l lyrics.txt --score-tokens 8000 --song-tokens 8800
+   yue-render -s style.txt -l lyrics.txt --score-tokens 8000 --song-tokens 8800
    ```
 5. Output directories auto-increment (`output_take1`, `output_take2`, ...) preventing folder collisions.

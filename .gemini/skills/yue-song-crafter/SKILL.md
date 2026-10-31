@@ -135,7 +135,7 @@ If a track exceeds this limit, synthesis splits into multiple chunks with indepe
 * **To ensure a single continuous ODE solve without seams:**
   * **Default Policy:** Always keep songs $\le 5\text{m } 30\text{s}$ so the entire render fits in Chunk 0 with standard settings.
   * **Extended Tracks (>5:30, only when expressly requested):** Pass `--cot melody` to reduce prefix overhead from ~6,800 to ~3,200 tokens, expanding single-chunk capacity to **7 minutes 7 seconds (10,686 frames)**.
-  * **Post-Processing:** Use `./clean_intro.sh -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
+  * **Post-Processing:** Use `yue-clean -s 17.2 -e <timestamp>` to trim leading spoken artifacts and conclude tracks on clean rock chord climaxes.
 
 ---
 
@@ -145,10 +145,10 @@ Once `style.txt` and `lyrics.txt` are written:
 
 ```bash
 # Simply run with defaults (uses style.txt & lyrics.txt, 8000 score tokens, 8800 full ODE chunk tokens):
-python3 render_yue.py
+yue-render
 
 # Or pass custom paths / token budgets:
-python3 render_yue.py \
+yue-render \
   -s style.txt \
   -l lyrics.txt \
   --score-tokens 8000 \

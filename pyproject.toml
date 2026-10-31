@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yue-metal"
+version = "0.1.0"
+description = "Production model harness and library for YuE2 music generation on Apple Silicon Metal (MPS), CUDA, and CPU"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [
+    { name = "Nash Kaminski", email = "nashkaminski@kaminski.io" }
+]
+keywords = [
+    "music-generation",
+    "yue",
+    "yue2",
+    "apple-silicon",
+    "metal",
+    "mps",
+    "pytorch",
+    "flow-matching",
+    "audio-synthesis",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: MacOS :: MacOS X",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    "torch>=2.2.0",
+    "transformers>=4.40.0",
+    "huggingface-hub>=0.20.0",
+    "safetensors>=0.4.0",
+    "tiktoken>=0.6.0",
+    "numpy>=1.26.0",
+    "soundfile>=0.12.0",
+    "accelerate>=0.28.0",
+]
+
+[project.scripts]
+yue-render = "yue_metal.cli:render_cli"
+yue-clean = "yue_metal.cli:clean_cli"
+yue-setup = "yue_metal.cli:setup_cli"
+
+[project.urls]
+Homepage = "https://github.com/nashkaminski/YuE"
+Repository = "https://github.com/nashkaminski/YuE"
+"Bug Tracker" = "https://github.com/nashkaminski/YuE/issues"
+"Upstream Model" = "https://huggingface.co/m-a-p/YuE2-3B"
+"Upstream Repo" = "https://github.com/multimodal-art-projection/YuE"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["yue_metal*"]
+
+
