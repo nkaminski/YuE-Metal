@@ -86,32 +86,41 @@ The upstream worked example (`examples/generate.py`) was designed as a minimal b
 ## 4. Installation & Setup
 
 ### Prerequisites
+* **Python 3.10–3.14** (**Python 3.14 recommended**; latest compatible version is preferred automatically). Python 3.15+ is not yet supported because upstream YuE2 pins `torch==2.14.1` (macOS) / `torch==2.10.0` (Linux/Windows), and PyTorch only publishes `torch>=2.15.0` for Python 3.15.
 * **macOS** (Apple Silicon M1/M2/M3/M4, 32 GB+ Unified Memory recommended for full takes; 16 GB supported with shorter presets) or **Linux / Windows** with NVIDIA GPU (16 GB+ VRAM).
 * System tools: `git`, `git-lfs`, and `ffmpeg`.
 
 ```bash
 # macOS (Homebrew)
-brew install git git-lfs ffmpeg
+brew install python@3.14 git git-lfs ffmpeg
 
 # Ubuntu / Debian
-sudo apt update && sudo apt install -y git git-lfs ffmpeg
+sudo apt update && sudo apt install -y python3.14 python3.14-venv git git-lfs ffmpeg
 ```
 
 ### Automated Workspace Bootstrap
-Run the self-contained environment setup script. It validates prerequisites, creates an isolated virtual environment (`.venv_yue`), clones the upstream `YuE` repository, and installs all dependencies in editable mode:
+Run the self-contained environment setup script. It validates prerequisites, auto-selects the latest compatible Python 3.10–3.14 interpreter on `PATH` (preferring `3.14` → `3.13` → `3.12` → `3.11` → `3.10` even if your default `python3` is 3.15+), creates an isolated virtual environment (`.venv_yue`), clones the upstream `YuE` repository, and installs both `YuE` and `yue-metal` in editable mode:
 
 ```bash
 git clone https://github.com/nkaminski/YuE.git yue-metal
 cd yue-metal
 python3 -m yue_metal setup
-# Or if installed via pip:
-# yue-setup
+# Optional: specify a Python interpreter explicitly
+# python3 -m yue_metal setup --python /opt/homebrew/bin/python3.14
+
+# Activate the environment to use yue-render, yue-clean, and yue-setup:
+source .venv_yue/bin/activate
 ```
 
-### Install as a Python Package
-You can also install `yue-metal` directly into your active Python environment:
+### Manual Installation in an Existing Virtual Environment
+If you prefer to manage your own Python 3.14 (or 3.10–3.13) virtual environment instead of using `.venv_yue`:
 
 ```bash
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip setuptools wheel
+git clone --depth 1 https://github.com/multimodal-art-projection/YuE.git YuE
+pip install -e ./YuE
 pip install -e .
 ```
 

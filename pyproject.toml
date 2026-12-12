@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,8 +7,9 @@ name = "yue-metal"
 version = "0.1.0"
 description = "Production model harness and library for YuE2 music generation on Apple Silicon Metal (MPS), CUDA, and CPU"
 readme = "README.md"
-requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+requires-python = ">=3.10,<3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [
     { name = "Nash Kaminski", email = "nashkaminski@kaminski.io" }
 ]
@@ -27,7 +28,6 @@ classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Apache Software License",
     "Operating System :: MacOS :: MacOS X",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
@@ -35,19 +35,21 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Multimedia :: Sound/Audio",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 
 dependencies = [
-    "torch>=2.2.0",
-    "transformers>=4.40.0",
-    "huggingface-hub>=0.20.0",
-    "safetensors>=0.4.0",
-    "tiktoken>=0.6.0",
-    "numpy>=1.26.0",
-    "soundfile>=0.12.0",
-    "accelerate>=0.28.0",
+    "torch>=2.14.1; sys_platform == 'darwin'",
+    "torch>=2.10.0; sys_platform != 'darwin'",
+    "transformers>=4.57.0",
+    "huggingface-hub>=0.36.0",
+    "safetensors>=0.7.0",
+    "tiktoken>=0.12.0",
+    "numpy>=2.2.0,<3",
+    "soundfile>=0.13.0",
+    "accelerate>=1.13.0",
 ]
 
 [project.scripts]

@@ -332,10 +332,20 @@ def setup_cli(args: Sequence[str] | None = None) -> int:
         default=DEFAULT_REPO_DIR,
         help=f"Path to the YuE repository directory (default: {DEFAULT_REPO_DIR}).",
     )
+    parser.add_argument(
+        "--python",
+        type=str,
+        default=None,
+        help="Path or name of a Python 3.10-3.14 interpreter to use for the virtualenv (default: auto-detect, preferring the latest supported version).",
+    )
 
     parsed = parser.parse_args(args)
     try:
-        bootstrap_workspace(venv_dir=parsed.venv_dir, repo_dir=parsed.repo_dir)
+        bootstrap_workspace(
+            venv_dir=parsed.venv_dir,
+            repo_dir=parsed.repo_dir,
+            python_executable=parsed.python,
+        )
         return 0
     except Exception as exc:
         print(f"[!] Setup failed: {exc}", file=sys.stderr)
