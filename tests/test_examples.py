@@ -180,6 +180,33 @@ def test_directory_auto_increment(tmp_path: Path):
     print("[✓] Validated output directory auto-incrementation")
 
 
+def test_optional_lyrics_defaults_to_empty(tmp_path: Path):
+    """Default to empty lyrics in payload builder and CLI when no lyrics file exists."""
+    from unittest.mock import patch
+
+    payload = build_request_payload(style="chicago underground house")
+    assert payload["style"] == "chicago underground house"
+    assert payload["lyrics"] == ""
+
+    payload_none = build_request_payload(style="chicago underground house", lyrics=None)
+    assert payload_none["lyrics"] == ""
+
+    style_path = tmp_path / "style.txt"
+    style_path.write_text("chicago underground house\n", encoding="utf-8")
+
+    prev_cwd = os.getcwd()
+    try:
+        os.chdir(tmp_path)
+        with patch("yue_metal.cli.render_song", return_value={"status": "success", "returncode": 0}) as mock_render:
+            ret = render_cli(["-s", str(style_path)])
+    finally:
+        os.chdir(prev_cwd)
+
+    assert ret == 0
+    assert mock_render.call_args.kwargs["lyrics"] == ""
+    print("[✓] Validated optional lyrics default to empty string")
+
+
 def main():
     print("=" * 70)
     print("Running Fast Validation Tests for YuE-Metal Examples & Runtime")
@@ -193,6 +220,7 @@ def main():
         test_clean_audio_post_processing(tmp_path)
         test_clean_cli_invocation(tmp_path)
         test_directory_auto_increment(tmp_path)
+        test_optional_lyrics_defaults_to_empty(tmp_path)
 
     print("\n[SUCCESS] All fast tests passed cleanly!")
 

@@ -69,7 +69,7 @@ def strip_stage_directions(lyrics: str) -> str:
 
 def build_request_payload(
     style: str | Path | None = None,
-    lyrics: str | Path | None = None,
+    lyrics: str | Path | None = "",
     score_tokens: int = 8000,
     song_tokens: int = 8800,
     cot: str = "full",
@@ -79,20 +79,15 @@ def build_request_payload(
     style_file: str | Path | None = None,
     lyrics_file: str | Path | None = None,
 ) -> dict[str, Any]:
-    """
-    Read style and lyrics (from external files or raw strings) and build a native
-    YuE2 request dict including explicit `abc_sampling` and `semantic_sampling` token budgets.
-    """
+    """Build a native YuE2 request dict from style and optional lyrics strings or files."""
     style_input = style if style is not None else style_file
-    lyrics_input = lyrics if lyrics is not None else lyrics_file
+    lyrics_input = lyrics_file if lyrics_file is not None else (lyrics if lyrics is not None else "")
     if style_input is None:
         raise ValueError("Must provide 'style' or 'style_file'")
-    if lyrics_input is None:
-        raise ValueError("Must provide 'lyrics' or 'lyrics_file'")
 
     # 1. Resolve style input
     if isinstance(style_input, Path) or (
-        isinstance(style_input, str) and "\n" not in style_input and Path(style_input).is_file()
+        isinstance(style_input, str) and style_input and "\n" not in style_input and Path(style_input).is_file()
     ):
         style_path = Path(style_input)
         if not style_path.is_file():
@@ -103,9 +98,9 @@ def build_request_payload(
 
     style_clean = re.sub(r"\s+", " ", raw_style).strip()
 
-    # 2. Resolve lyrics input
+    # 2. Resolve lyrics input (empty string allowed for instrumental tracks)
     if isinstance(lyrics_input, Path) or (
-        isinstance(lyrics_input, str) and "\n" not in lyrics_input and Path(lyrics_input).is_file()
+        isinstance(lyrics_input, str) and lyrics_input and "\n" not in lyrics_input and Path(lyrics_input).is_file()
     ):
         lyrics_path = Path(lyrics_input)
         if not lyrics_path.is_file():
@@ -217,7 +212,7 @@ def install_context_budget_guard(allow_extrapolation: bool = False) -> None:
 
 def render_song(
     style: str | Path,
-    lyrics: str | Path,
+    lyrics: str | Path | None = "",
     output_dir: str | Path = SCRIPT_DIR / "output",
     score_tokens: int = 8000,
     song_tokens: int = 8800,

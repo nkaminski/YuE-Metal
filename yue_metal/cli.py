@@ -44,29 +44,20 @@ def render_cli(args: Sequence[str] | None = None) -> int:
             else None
         )
     )
-    default_lyrics = (
-        Path("lyrics.txt")
-        if Path("lyrics.txt").is_file()
-        else (
-            Path("examples/superuser_do/lyrics.txt")
-            if Path("examples/superuser_do/lyrics.txt").is_file()
-            else None
-        )
-    )
 
     parser.add_argument(
         "-s",
         "--style-file",
         type=Path,
-        default=default_style,
+        default=None,
         help="Path to the text file containing style/genre tags (default: style.txt).",
     )
     parser.add_argument(
         "-l",
         "--lyrics-file",
         type=Path,
-        default=default_lyrics,
-        help="Path to the text file containing song lyrics (default: lyrics.txt).",
+        default=None,
+        help="Path to the text file containing song lyrics (default: lyrics.txt if present, otherwise empty lyrics).",
     )
     parser.add_argument(
         "--score-tokens",
@@ -162,20 +153,27 @@ def render_cli(args: Sequence[str] | None = None) -> int:
 
     parsed = parser.parse_args(args)
 
-    if parsed.style_file is None or not parsed.style_file.is_file():
+    style_file = parsed.style_file if parsed.style_file is not None else default_style
+    if style_file is None or not style_file.is_file():
         parser.error(
             "Style file not specified and default 'style.txt' not found. "
             "Please provide -s/--style-file."
         )
-    if parsed.lyrics_file is None or not parsed.lyrics_file.is_file():
-        parser.error(
-            "Lyrics file not specified and default 'lyrics.txt' not found. "
-            "Please provide -l/--lyrics-file."
-        )
+
+    if parsed.lyrics_file is not None:
+        if not parsed.lyrics_file.is_file():
+            parser.error(f"Lyrics file not found: {parsed.lyrics_file}")
+        lyrics_input: Path | str = parsed.lyrics_file
+    elif Path("lyrics.txt").is_file():
+        lyrics_input = Path("lyrics.txt")
+    elif parsed.style_file is None and Path("examples/superuser_do/lyrics.txt").is_file():
+        lyrics_input = Path("examples/superuser_do/lyrics.txt")
+    else:
+        lyrics_input = ""
 
     res = render_song(
-        style=parsed.style_file,
-        lyrics=parsed.lyrics_file,
+        style=style_file,
+        lyrics=lyrics_input,
         output_dir=parsed.output,
         score_tokens=parsed.score_tokens,
         song_tokens=parsed.song_tokens,

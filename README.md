@@ -262,7 +262,7 @@ usage: yue-render [-h] [-s STYLE_FILE] [-l LYRICS_FILE]
 | Flag | Description | Default |
 | :--- | :--- | :--- |
 | `-s, --style-file` | Path to text file containing style/genre tags | `style.txt` |
-| `-l, --lyrics-file` | Path to text file containing song lyrics | `lyrics.txt` |
+| `-l, --lyrics-file` | Path to text file containing song lyrics (defaults to empty lyrics if omitted and no `lyrics.txt` exists) | `lyrics.txt` or `""` |
 | `--score-tokens` | Stage 1 (ABC score planning) maximum token budget | `8000` |
 | `--song-tokens` | Stage 2 (audio semantic generation) maximum token budget | `8800` |
 | `--ode-steps` | Midpoint steps for ODE acoustic solver (use `16` for previews, `32` for full takes) | `32` |
